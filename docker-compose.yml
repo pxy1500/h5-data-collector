@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  h5-data-collector:
+    build: .
+    container_name: h5-data-collector
+    ports:
+      - "3000:3000"
+    volumes:
+      # 数据持久化
+      - ./data:/app/data
+      - ./backend/data.db:/app/data.db
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    restart: unless-stopped
+    networks:
+      - h5-network
+
+  # 可选：Nginx反向代理（生产环境推荐）
+  nginx:
+    image: nginx:alpine
+    container_name: h5-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - h5-data-collector
+    restart: unless-stopped
+    networks:
+      - h5-network
+    profiles:
+      - production
+
+networks:
+  h5-network:
+    driver: bridge

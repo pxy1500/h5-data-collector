@@ -1,0 +1,19 @@
+# Render 部署配置文件
+# 官网: https://render.com
+
+services:
+  - type: web
+    name: p1500
+    runtime: node
+    plan: free
+    buildCommand: npm run render:build
+    startCommand: npm run render:start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+    disk:
+      name: data
+      mountPath: /app/data
+      sizeGB: 1
